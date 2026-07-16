@@ -1,6 +1,6 @@
-Kestrel Arch: Deployment Documentation
+# Kestrel Arch: Deployment Documentation
 
-Welcome to the official deployment guide for Kestrel Arch.
+### Welcome to the official deployment guide for Kestrel Arch.
 
 Kestrel is an automated, air-gapped deployment engine designed to bring the control of Arch Linux to a predictable, streamlined, and stylized installation process. Whether deploying to a single workstation or scaling across an infrastructure, this guide covers the entire procedure.
 System Requirements
@@ -19,7 +19,7 @@ Before deploying Kestrel Arch, ensure your target hardware meets the following m
 
     Network: Not required for Offline Deployment.
 
-Phase 1: Acquiring the Deployment Image
+### Phase 1: Acquiring the Deployment Image
 
 Kestrel Arch is built continuously via an automated pipeline.
 
@@ -31,7 +31,7 @@ Kestrel Arch is built continuously via an automated pipeline.
 
     Extract the .zip file to reveal your .iso image.
 
-Phase 2: Creating Bootable Media
+### Phase 2: Creating Bootable Media
 
 We highly recommend using Ventoy to boot the Kestrel Arch ISO, though standard flashing tools are also supported.
 
@@ -47,12 +47,13 @@ We highly recommend using Ventoy to boot the Kestrel Arch ISO, though standard f
 
         Flash the .iso to your USB drive. (Note: Rufus users should select "DD Image Mode" if prompted).
 
-Phase 3: The Deployment Engine (GUI)
+### Phase 3: The Deployment Engine (GUI)
 
 Boot your machine from the USB drive. Ensure Secure Boot is disabled in your BIOS/UEFI settings.
 
 Kestrel Arch utilizes a custom Wayland-composited GUI (built in Rust and Slint) to manage the installation. The installer is fully hardware-accelerated and includes automatic software-rendering fallbacks for Virtual Machines and specific NVIDIA GPU states to guarantee stability.
-Step 1: System Configuration
+
+### Step 1: System Configuration
 
     Target Drive: Select your physical disk from the dropdown (e.g., /dev/nvme0n1 or /dev/sda).
 
@@ -66,7 +67,7 @@ Step 1: System Configuration
 
         SAFE MULTI-BOOT / WINDOWS RESIZE: Designed to preserve and coexist with existing operating systems.
 
-Step 2: User Credentials
+### Step 2: User Credentials
 
 Define the parameters for your primary user account and system identification.
 
@@ -76,7 +77,7 @@ Define the parameters for your primary user account and system identification.
 
     Note: If you leave the Root Password blank, it will securely mirror your User Password.
 
-Step 3: Environment Setup
+### Step 3: Environment Setup
 
 Customize the software stack that will be deployed to your machine. All options here are natively supported and pre-cached.
 
@@ -88,7 +89,7 @@ Customize the software stack that will be deployed to your machine. All options 
 
     Apply Hyper-Performance Matrix: Toggle this on to automatically configure ZRAM, Fast I/O schedulers (scx-scheds), and kernel-level performance tweaks via linux-cachyos.
 
-Step 4: Initialization & Monitoring
+### Step 4: Initialization & Monitoring
 
 Review the warning prompt. Once you click Initialize Protocol, the engine will begin writing to the disk.
 
@@ -96,7 +97,7 @@ Review the warning prompt. Once you click Initialize Protocol, the engine will b
 
     Deployment Logs: To monitor the raw backend processes, click "View Deployment Logs" to reveal the live console output.
 
-Phase 4: Post-Installation
+### Phase 4: Post-Installation
 
 Once the deployment hits 100%, you will see the DEPLOYMENT SUCCESSFUL screen.
 
@@ -106,14 +107,14 @@ Once the deployment hits 100%, you will see the DEPLOYMENT SUCCESSFUL screen.
 
     You will be greeted by your chosen Boot Manager followed by the Display Manager (SDDM) to log into your newly minted Kestrel Arch system.
 
-Troubleshooting & Faults
+## Troubleshooting & Faults
 
 If the deployment halts unexpectedly, the engine will trigger a System Fault Detected modal.
 
-    Acknowledge the modal to close it.
+   Acknowledge the modal to close it.
 
-    Click View Deployment Logs on the progress screen.
+   Click View Deployment Logs on the progress screen.
 
-    Scroll to the bottom of the terminal output to identify the exact bash command that failed (e.g., a locked partition, a missing mirror, or an I/O error).
+   Scroll to the bottom of the terminal output to identify the exact bash command that failed (e.g., a locked partition, a missing mirror, or an I/O error).
 
-    You can also click Explore Use Cases on the main menu to drop into a live root terminal for manual debugging.
+   You can also click Explore Use Cases on the main menu to drop into a live root terminal for manual debugging.
