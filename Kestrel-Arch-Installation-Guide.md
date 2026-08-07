@@ -1,120 +1,117 @@
-# Kestrel Arch: Deployment Documentation
+# 🦅 Kestrel Arch Deployment Engine — Installation Guide
 
-### Welcome to the official deployment guide for Kestrel Arch.
+Welcome to the **Kestrel Arch Deployment Engine**. This guide walks you through the graphical installation process, explaining every toggle, partition strategy, and performance option to ensure a flawless deployment.
 
-Kestrel is an automated, air-gapped deployment engine designed to bring the control of Arch Linux to a predictable, streamlined, and stylized installation process. Whether deploying to a single workstation or scaling across an infrastructure, this guide covers the entire procedure.
-System Requirements
+---
 
-Before deploying Kestrel Arch, ensure your target hardware meets the following minimum specifications:
+## ⚠️ Prerequisites & Initial Boot
 
-    Architecture: x86_64
+When you boot from the Kestrel Arch Live USB, the system will automatically bypass the command line and launch the graphical Deployment Engine via the `cage` Wayland compositor.
 
-    Firmware: UEFI or Legacy BIOS
+> **CRITICAL:** Ensure **Secure Boot** is disabled in your motherboard's UEFI/BIOS settings before starting the installation, or the Kestrel kernel will not boot.
 
-    RAM: 4GB Minimum (8GB+ Recommended for Hyper-Performance Matrix)
+---
 
-    Storage: 30GB Minimum (NVMe or SSD highly recommended)
+## Step 1: Deployment Mode
+The installer offers two distinct deployment paths based on your environment:
 
-    Graphics: Intel, AMD, or NVIDIA (Nvidia proprietary drivers are cached in the ISO)
+* **🌐 Online (Download Latest):** The recommended standard. It connects to the Arch Linux and Chaotic-AUR mirrors to pull the absolute latest packages, kernel, and dependencies in real-time.
+* **📦 Offline (Fast, Local Cache):** A 100% air-gapped installation. It uses the pre-packaged offline cache built into the ISO. It is significantly faster but limits your browser choice to Zen Browser and your Desktop Environment choices to Hyprland, KDE Plasma, or XFCE.
 
-    Network: Not required for Offline Deployment.
+---
 
-### Phase 1: Acquiring the Deployment Image
+## Step 2: Network Setup *(Online Mode Only)*
+If you select Online mode and an active Ethernet connection is detected, the installer skips this step entirely. 
 
-Kestrel Arch is built continuously via an automated pipeline.
+If you are on Wi-Fi, the engine scans available networks. Select your SSID from the list, enter the password, and click **Connect & Continue**. The system will verify the connection to `archlinux.org` before proceeding.
 
-    Navigate to the Actions tab in the Kestrel Arch GitHub repository.
+---
 
-    Select the latest successful Build Kestrel Arch ISO workflow run.
+## Step 3: Storage & Partitioning Strategy
+Select the physical drive where Kestrel Arch will be installed. Once selected, you must choose a partitioning strategy.
 
-    Scroll to the bottom and download the Kestrel-Arch-ISO artifact.
+### Option A: Wipe Disk *(Best for Single Boot)*
+Destroys all existing data on the selected drive. The engine automatically creates an EFI System Partition (if your motherboard is UEFI) and a Root partition.
+* **Best for:** Fresh hardware or dedicating an entire SSD to Kestrel Arch.
 
-    Extract the .zip file to reveal your .iso image.
+### Option B: Replace Partition
+Allows you to format one specific partition (e.g., `/dev/sda3`) to install Kestrel Arch while leaving the rest of the drive untouched.
+* **Best for:** Replacing an old Linux distro without touching your Windows partition or data drives.
 
-### Phase 2: Creating Bootable Media
+### Option C: Advanced Partition Manager *(Manual Partitioning)*
+This opens the native disk layout manager (`cfdisk`), giving you absolute control over your drive's structure.
 
-We highly recommend using Ventoy to boot the Kestrel Arch ISO, though standard flashing tools are also supported.
+#### 🛠️ Manual Partitioning Master Guide
+When the `cfdisk` window opens, use your arrow keys to navigate. Here is how to structure your drive:
 
-    The Ventoy Method (Recommended):
+1. **Creating the EFI Boot Partition (UEFI Systems Only):**
+   * Select `[ New ]` -> Set size to **512M** or **1G**.
+   * Select `[ Type ]` -> Change to **EFI System**.
+   * *(Note: If you have a Legacy BIOS motherboard, skip this step).*
+2. **Creating the Root (/) Partition:**
+   * Select the remaining free space -> `[ New ]` -> Leave size at default.
+   * Select `[ Type ]` -> Change to **Linux filesystem**.
+3. **Saving Changes:**
+   * Select `[ Write ]`, type `yes`, and hit `Enter`.
+   * Select `[ Quit ]`.
 
-        Install Ventoy onto your USB drive.
+#### 📁 Assigning Mount Points & Filesystems
+After closing `cfdisk`, the GUI will read your new partitions. You must assign them to the correct mount points in the dropdowns:
+* **Root Partition:** Assign to the large Linux partition you created.
+* **EFI Partition:** Assign to the 512M EFI partition. 
 
-        Drag and drop the Kestrel Arch .iso file directly onto the Ventoy partition.
+| Filesystem | Why choose it? |
+| :--- | :--- |
+| **Ext4** | The rock-solid, battle-tested default. Choose this for pure performance, stability, and zero maintenance. |
+| **BTRFS** | An advanced copy-on-write filesystem. Choose this if you want to utilize system snapshots (allowing you to roll back the OS). |
 
-    The Flash Method:
+---
 
-        Use Rufus (Windows) or BalenaEtcher (Mac/Linux).
+## ⚡ Single Boot vs. Dual Boot Setup
 
-        Flash the .iso to your USB drive. (Note: Rufus users should select "DD Image Mode" if prompted).
+How you partition depends entirely on whether you are keeping Windows.
 
-### Phase 3: The Deployment Engine (GUI)
+| Scenario | Recommended Strategy | Execution Steps | Bootloader to Choose |
+| :--- | :--- | :--- | :--- |
+| **Single Boot** *(Only Kestrel)* | **Wipe Disk** | Select your drive, choose "Wipe Disk", and let the engine automate the formatting. | Any (GRUB, systemd-boot, Limine, rEFInd) |
+| **Dual Boot** *(Alongside Windows)* | **Advanced Partition Manager** | **1.** Shrink your Windows drive beforehand.<br>**2.** In `cfdisk`, create a **NEW** 512M EFI System partition specifically for Arch. *(Do NOT map Kestrel to the existing Windows EFI partition).*<br>**3.** Create your Linux Root partition.<br>**4.** Map the new EFI and Root partitions in the GUI. | **GRUB** *(Crucial: GRUB includes OS-Prober, which will automatically detect your Windows drive and add it to the boot menu).* |
 
-Boot your machine from the USB drive. Ensure Secure Boot is disabled in your BIOS/UEFI settings.
+---
 
-Kestrel Arch utilizes a custom Wayland-composited GUI (built in Rust and Slint) to manage the installation. The installer is fully hardware-accelerated and includes automatic software-rendering fallbacks for Virtual Machines and specific NVIDIA GPU states to guarantee stability.
+## Step 4: User Credentials
+Set up your system identity:
+* **System Hostname:** The name of your PC on the network (e.g., `kestrel-node`).
+* **Username:** Your primary lowercase login name.
+* **User Password:** Your daily login and `sudo` password.
+* **Root Password:** Leave this blank to mirror your User password, or define a separate, ultra-secure password for raw root shell access.
 
-### Step 1: System Configuration
+---
 
-    Target Drive: Select your physical disk from the dropdown (e.g., /dev/nvme0n1 or /dev/sda).
+## Step 5: Environment Setup
+Customize the software stack that will define your operating system.
 
-    Installation Mode: * Offline (Fast, Local Cache): Installs instantly using the on-board package cache. (Recommended)
+### 🧩 The Software Matrix
+* **Default Browser:** Choose between Zen Browser *(highly recommended)*, LibreWolf, Firefox, or Brave.
+* **Desktop Environment:** Kestrel supports 17 environments. 
+  * *For modern, dynamic tiling:* Select **Hyprland** or **Sway**.
+  * *For deep customization and familiarity:* Select **KDE Plasma**.
+  * *For extreme lightweight performance:* Select **XFCE** or **LXQt**.
+* **Boot Manager:**
+  * **GRUB:** The safest choice. Required for Dual-Boot setups.
+  * **systemd-boot:** Lightning fast, minimal, but requires UEFI.
+  * **rEFInd:** A beautiful graphical boot selection screen.
+  * **Limine:** A modern, incredibly fast bootloader.
 
-        Online: Downloads the absolute latest packages directly from Arch mirrors.
+### 🚀 The Hyper-Performance Matrix
+Checking the **"Apply Hyper-Performance Matrix"** box injects Kestrel's custom speed optimizations into the system:
+* Enables **ZRAM** (compresses RAM dynamically to prevent out-of-memory freezing).
+* Enables **EarlyOOM** (kills runaway processes before they lock the system).
+* Optimizes **makepkg** to use all CPU cores for significantly faster AUR package compilations.
+* Activates **Parallel Downloads** in Pacman for maximum bandwidth utilization.
 
-    Partitioning Strategy: Select how Kestrel should handle your disk.
+---
 
-        HARD NUKE: Completely wipes the drive. Data will be destroyed.
+## Step 6: Deployment Execution
+Once you click **Initialize Protocol**, the Kestrel Arch engine takes over. You can monitor the real-time Bash deployment log via the console view at the bottom of the screen. 
 
-        SAFE MULTI-BOOT / WINDOWS RESIZE: Designed to preserve and coexist with existing operating systems.
-
-### Step 2: User Credentials
-
-Define the parameters for your primary user account and system identification.
-
-    Set your System Hostname (e.g., kestrel-workstation).
-
-    Set your Username and Password.
-
-    Note: If you leave the Root Password blank, it will securely mirror your User Password.
-
-### Step 3: Environment Setup
-
-Customize the software stack that will be deployed to your machine. All options here are natively supported and pre-cached.
-
-    Default Browser: Choose your preferred web engine (Zen Browser is strictly recommended for privacy and performance).
-
-    Desktop Environment: Select from modern Wayland compositors (Hyprland, Cosmic, Niri) or traditional DEs (KDE Plasma, GNOME, XFCE).
-
-    Boot Manager: Choose your bootloader (Limine is recommended for modern deployments, GRUB is available for complex multi-boot scenarios).
-
-    Apply Hyper-Performance Matrix: Toggle this on to automatically configure ZRAM, Fast I/O schedulers (scx-scheds), and kernel-level performance tweaks via linux-cachyos.
-
-### Step 4: Initialization & Monitoring
-
-Review the warning prompt. Once you click Initialize Protocol, the engine will begin writing to the disk.
-
-    Live Progress: A visual bar will track the partitioning, pacstrap, and bootloader stages.
-
-    Deployment Logs: To monitor the raw backend processes, click "View Deployment Logs" to reveal the live console output.
-
-### Phase 4: Post-Installation
-
-Once the deployment hits 100%, you will see the DEPLOYMENT SUCCESSFUL screen.
-
-    Safely remove your USB installation media.
-
-    Hard reboot your machine.
-
-    You will be greeted by your chosen Boot Manager followed by the Display Manager (SDDM) to log into your newly minted Kestrel Arch system.
-
-## Troubleshooting & Faults
-
-If the deployment halts unexpectedly, the engine will trigger a System Fault Detected modal.
-
-   Acknowledge the modal to close it.
-
-   Click View Deployment Logs on the progress screen.
-
-   Scroll to the bottom of the terminal output to identify the exact bash command that failed (e.g., a locked partition, a missing mirror, or an I/O error).
-
-   You can also click Explore Use Cases on the main menu to drop into a live root terminal for manual debugging.
+When the progress bar reaches 100%, select **Reboot Now**. Remove your USB drive, and welcome to Kestrel Arch!
