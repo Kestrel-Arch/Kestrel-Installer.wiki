@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Kestrel-Arch/Kestrel-Installer/main/airootfs/gui-src/ui/logo.svg" alt="Kestrel Arch Logo" width="110" />
+  <img src="https://github.com/Kestrel-Arch/Kestrel-Installer/blob/main/airootfs/gui-src/ui/logo.svg?raw=true" alt="Kestrel Arch Logo" width="110" />
 
   <h1>Kestrel Arch Official Installation &amp; Recovery Manual</h1>
   
@@ -12,17 +12,17 @@
   </p>
 
   <p>
-    <a href="#1-pre-installation--bootable-media-preparation"><img src="https://api.iconify.design/lucide/usb.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>1. Media Preparation</strong></a> &nbsp;&bull;&nbsp;
+    <a href="#1-pre-installation--bootable-media-preparation"><img src="https://api.iconify.design/lucide/disc.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>1. Media Preparation</strong></a> &nbsp;&bull;&nbsp;
     <a href="#2-visual-ui-architecture--interactive-preview"><img src="https://api.iconify.design/lucide/monitor.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>2. Slint UI Blueprints</strong></a> &nbsp;&bull;&nbsp;
-    <a href="#3-step-by-step-graphical-installation-walkthrough"><img src="https://api.iconify.design/lucide/Compass.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>3. GUI Walkthrough</strong></a> &nbsp;&bull;&nbsp;
+    <a href="#3-step-by-step-graphical-installation-walkthrough"><img src="https://api.iconify.design/lucide/layout-dashboard.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>3. GUI Walkthrough</strong></a> &nbsp;&bull;&nbsp;
     <a href="#4-in-place-system-recovery-step-70--cli"><img src="https://api.iconify.design/lucide/life-buoy.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>4. System Recovery</strong></a> &nbsp;&bull;&nbsp;
-    <a href="#5-troubleshooting--usb-log-diagnostics"><img src="https://api.iconify.design/lucide/file-Search.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>5. Diagnostics</strong></a>
+    <a href="#5-troubleshooting--usb-log-diagnostics"><img src="https://api.iconify.design/lucide/hard-drive.svg?color=%2306b6d4" width="16" height="16" align="absmiddle" /> <strong>5. Diagnostics</strong></a>
   </p>
 </div>
 
 ---
 
-## <img src="https://api.iconify.design/lucide/usb.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 1. Pre-Installation & Bootable Media Preparation
+## <img src="https://api.iconify.design/lucide/disc.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 1. Pre-Installation & Bootable Media Preparation
 
 ### <img src="https://api.iconify.design/lucide/layers.svg?color=%2314b8a6" width="20" height="20" align="absmiddle" /> Choosing Your ISO Edition
 Kestrel Arch distributes two purpose-built ISO images via our global Hugging Face Dataset CDN:
@@ -56,186 +56,74 @@ sudo dd if=Kestrel-Arch\(offline\).iso of=/dev/sdX bs=4M status=progress oflag=s
 
 ## <img src="https://api.iconify.design/lucide/monitor.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 2. Visual UI Architecture & Interactive Preview
 
-Below are vector SVG renders of the actual **Slint 1.7.2 (`installer.slint`)** Wayland interface that launches automatically inside `cage` when you boot the Kestrel Arch ISO.
+Below are structural blueprints of the **Slint 1.7.2 (`installer.slint`)** Wayland interface that launches automatically inside `cage` when you boot the Kestrel Arch ISO.
 
-### <img src="https://api.iconify.design/lucide/layout.svg?color=%2314b8a6" width="20" height="20" align="absmiddle" /> Screen A: Landing Screen (`active_step == 0`) & Partition Manager (`active_step == 30`)
+### <img src="https://api.iconify.design/lucide/layout-grid.svg?color=%2314b8a6" width="20" height="20" align="absmiddle" /> Screen A: Partitioning Strategy & Block Visualizer (`active_step == 30`)
 
-<div align="center">
-  <img src="docs/assets/ui-preview-step0-step30.svg" alt="Kestrel Arch Slint UI Preview" width="100%" />
-</div>
+```text
+╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  KESTREL ARCH                                                    [ UEFI • x86-64-v3 ] │
+├──────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                      │
+│                                Partitioning Strategy                                 │
+│            Select how you would like to structure partitions on /dev/nvme0n1         │
+│                                                                                      │
+│   Partition layout context for /dev/nvme0n1 - 512.0G                                 │
+│   ┌──────────────┬────────────────────────────────────────────┬──────────────────┐   │
+│   │  vfat 512M   │                btrfs 350.0G                │   ext4 161.5G    │   │
+│   └──────────────┴────────────────────────────────────────────┴──────────────────┘   │
+│   ■ /dev/nvme0n1p1 (512.0M)   ■ /dev/nvme0n1p2 (350.0G)   ■ /dev/nvme0n1p3 (161.5G) │
+│                                                                                      │
+│   ╭──────────────────────────────────────────────────────────────────────────────╮   │
+│   │ (•) Wipe Disk                                                                │   │
+│   │     Erase the entire drive and automatically build fresh partitions.         │   │
+│   ╰──────────────────────────────────────────────────────────────────────────────╯   │
+│   ╭──────────────────────────────────────────────────────────────────────────────╮   │
+│   │ ( ) Replace Partition                                                        │   │
+│   │     Format a specific target partition without touching the rest of the disk.│   │
+│   ╰──────────────────────────────────────────────────────────────────────────────╯   │
+│   ╭──────────────────────────────────────────────────────────────────────────────╮   │
+│   │ ( ) Advanced Partition Manager                                               │   │
+│   │     Launch GParted to format partitions (Btrfs/ext4/XFS preserved natively). │   │
+│   ╰──────────────────────────────────────────────────────────────────────────────╯   │
+│                                                                                      │
+│                      [       Back       ]    [     Next Step     ]                   │
+╰──────────────────────────────────────────────────────────────────────────────────────╯
+```
 
-<details open>
-<summary><strong> Inline Vector Render: Kestrel Arch Slint UI (Step 30 — Partitioning Strategy &amp; Visualizer)</strong></summary>
-<br />
-<div align="center">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="100%" style="max-width: 880px; background: #020617; border-radius: 16px; font-family: 'Segoe UI', Roboto, sans-serif;">
-  <defs>
-    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#14B8A6" />
-      <stop offset="100%" stop-color="#06B6D4" />
-    </linearGradient>
-    <filter id="cyanGlow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="0" stdDeviation="12" flood-color="#06B6D4" flood-opacity="0.22" />
-    </filter>
-  </defs>
+### <img src="https://api.iconify.design/lucide/terminal.svg?color=%2314b8a6" width="20" height="20" align="absmiddle" /> Screen B: Live Telemetry & Scrollable Log Console (`active_step == 6`)
 
-  <!-- Outer Window Background -->
-  <rect width="920" height="620" fill="#020617" rx="16" />
-
-  <!-- Main Card Container (880x640 scaled) -->
-  <rect x="30" y="20" width="860" height="580" rx="20" fill="#040D14" stroke="#06B6D4" stroke-width="1.5" filter="url(#cyanGlow)" />
-
-  <!-- Top Header Bar -->
-  <g transform="translate(65, 50)">
-    <!-- Kestrel Emblem Polygon -->
-    <polygon points="16,2 30,28 16,22 2,28" fill="url(#cyanGrad)" />
-    <text x="45" y="21" fill="#E5E7EB" font-size="14" font-weight="700" letter-spacing="2.5">KESTREL ARCH</text>
-    <rect x="640" y="2" width="145" height="24" rx="12" fill="#06B6D418" stroke="#06B6D4" stroke-width="1" />
-    <text x="712" y="18" fill="#A5F3FC" font-size="11" font-weight="600" text-anchor="middle">UEFI • x86-64-v3</text>
-  </g>
-
-  <!-- Step Title & Subtitle -->
-  <text x="460" y="115" fill="#A5F3FC" font-size="22" font-weight="700" text-anchor="middle">Partitioning Strategy</text>
-  <text x="460" y="138" fill="#9CA3AF" font-size="12" text-anchor="middle">Select how you would like to structure partitions on /dev/nvme0n1 - 512.0G</text>
-
-  <!-- Partition Visualizer Bar -->
-  <g transform="translate(95, 155)">
-    <text x="0" y="12" fill="#D1D5DB" font-size="11" font-weight="600">Partition layout context for /dev/nvme0n1</text>
-    <rect x="0" y="20" width="730" height="22" rx="4" fill="#1F2937" />
-    <!-- EFI Partition Segment -->
-    <rect x="0" y="20" width="65" height="22" rx="4" fill="#EF4444" />
-    <!-- Root Partition Segment -->
-    <rect x="65" y="20" width="465" height="22" fill="#F59E0B" />
-    <!-- Home / Data Partition Segment -->
-    <rect x="530" y="20" width="200" height="22" rx="4" fill="#10B981" />
-
-    <!-- Legend -->
-    <g transform="translate(0, 52)">
-      <rect x="0" y="2" width="8" height="8" rx="2" fill="#EF4444" />
-      <text x="14" y="10" fill="#9CA3AF" font-size="10">/dev/nvme0n1p1 • vfat (512.0M)</text>
-
-      <rect x="195" y="2" width="8" height="8" rx="2" fill="#F59E0B" />
-      <text x="209" y="10" fill="#9CA3AF" font-size="10">/dev/nvme0n1p2 • btrfs (350.0G)</text>
-
-      <rect x="400" y="2" width="8" height="8" rx="2" fill="#10B981" />
-      <text x="414" y="10" fill="#9CA3AF" font-size="10">/dev/nvme0n1p3 • ext4 (161.5G)</text>
-    </g>
-  </g>
-
-  <!-- Radio Option 1: Wipe Disk (Active) -->
-  <g transform="translate(95, 232)">
-    <rect width="730" height="68" rx="8" fill="#06B6D412" stroke="#06B6D4" stroke-width="1.5" />
-    <circle cx="30" cy="34" r="10" fill="none" stroke="#06B6D4" stroke-width="2" />
-    <circle cx="30" cy="34" r="5" fill="#06B6D4" />
-    <text x="55" y="29" fill="#A5F3FC" font-size="14" font-weight="700">Wipe Disk</text>
-    <text x="55" y="48" fill="#9CA3AF" font-size="12">Erase the entire drive and automatically build fresh partitions (ext4 or Btrfs).</text>
-  </g>
-
-  <!-- Radio Option 2: Replace Partition -->
-  <g transform="translate(95, 312)">
-    <rect width="730" height="68" rx="8" fill="transparent" stroke="#1F2937" stroke-width="1.5" />
-    <circle cx="30" cy="34" r="10" fill="none" stroke="#6B7280" stroke-width="2" />
-    <text x="55" y="29" fill="#E5E7EB" font-size="14" font-weight="700">Replace Partition</text>
-    <text x="55" y="48" fill="#6B7280" font-size="12">Format a specific target partition without touching the rest of the drive.</text>
-  </g>
-
-  <!-- Radio Option 3: Advanced Partition Manager -->
-  <g transform="translate(95, 392)">
-    <rect width="730" height="68" rx="8" fill="transparent" stroke="#1F2937" stroke-width="1.5" />
-    <circle cx="30" cy="34" r="10" fill="none" stroke="#6B7280" stroke-width="2" />
-    <text x="55" y="29" fill="#E5E7EB" font-size="14" font-weight="700">Advanced Partition Manager</text>
-    <text x="55" y="48" fill="#6B7280" font-size="12">Launch GParted to format partitions (Btrfs/ext4/XFS are preserved automatically).</text>
-  </g>
-
-  <!-- Bottom Navigation Buttons -->
-  <g transform="translate(245, 500)">
-    <!-- Back Button -->
-    <rect x="0" y="0" width="200" height="45" rx="6" fill="transparent" stroke="#374151" stroke-width="1.5" />
-    <text x="100" y="28" fill="#E5E7EB" font-size="14" font-weight="600" text-anchor="middle">Back</text>
-
-    <!-- Next Step Button -->
-    <rect x="220" y="0" width="200" height="45" rx="6" fill="url(#cyanGrad)" />
-    <text x="320" y="28" fill="#000000" font-size="14" font-weight="700" text-anchor="middle">Next Step</text>
-  </g>
-</svg>
-</div>
-</details>
-
-### <img src="https://api.iconify.design/lucide/terminal-square.svg?color=%2314b8a6" width="20" height="20" align="absmiddle" /> Screen B: Live Telemetry & Scrollable Log Console (`active_step == 6`)
-
-<details open>
-<summary><strong> Inline Vector Render: Kestrel Arch Slint UI (Step 6 — Deployment Telemetry &amp; USB Log Exporter)</strong></summary>
-<br />
-<div align="center">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="100%" style="max-width: 880px; background: #020617; border-radius: 16px; font-family: 'Segoe UI', Roboto, sans-serif;">
-  <defs>
-    <linearGradient id="cyanGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#14B8A6" />
-      <stop offset="100%" stop-color="#06B6D4" />
-    </linearGradient>
-  </defs>
-
-  <rect width="920" height="560" fill="#020617" rx="16" />
-  <rect x="30" y="20" width="860" height="520" rx="20" fill="#040D14" stroke="#06B6D4" stroke-width="1.5" />
-
-  <!-- Header -->
-  <g transform="translate(65, 45)">
-    <polygon points="16,2 30,28 16,22 2,28" fill="url(#cyanGrad2)" />
-    <text x="45" y="21" fill="#E5E7EB" font-size="14" font-weight="700" letter-spacing="2.5">KESTREL ARCH</text>
-  </g>
-
-  <!-- Title -->
-  <text x="460" y="110" fill="#A5F3FC" font-size="20" font-weight="800" letter-spacing="2" text-anchor="middle">DEPLOYING INFRASTRUCTURE</text>
-
-  <!-- Progress Bar Track -->
-  <rect x="95" y="130" width="730" height="20" rx="6" fill="#0F172A" stroke="#1E293B" stroke-width="1" />
-  <!-- Progress Bar Fill (68%) -->
-  <rect x="95" y="130" width="496" height="20" rx="6" fill="url(#cyanGrad2)" />
-
-  <!-- Real-Time Regex Status Text -->
-  <text x="460" y="175" fill="#9CA3AF" font-size="13" text-anchor="middle">(94/138) installing linux-cachyos (6.12.4-1)...</text>
-
-  <!-- Toggle Console Button -->
-  <text x="460" y="202" fill="#06B6D4" font-size="12" font-weight="600" text-anchor="middle">▼ Hide Deployment Logs</text>
-
-  <!-- Scrollable TextEdit Log Box -->
-  <g transform="translate(95, 215)">
-    <rect width="730" height="225" rx="8" fill="#000000" stroke="#1F2937" stroke-width="1.5" />
-    <!-- Scrollbar Track & Thumb -->
-    <rect x="718" y="6" width="6" height="213" rx="3" fill="#111827" />
-    <rect x="718" y="95" width="6" height="70" rx="3" fill="#06B6D4" />
-
-    <!-- Terminal Lines -->
-    <g font-family="'Cascadia Code', Consolas, monospace" font-size="11.5" fill="#E5E7EB">
-      <text x="14" y="24" fill="#10B981">&gt; Kestrel Pure-Rust Provisioning Engine engaged.</text>
-      <text x="14" y="42" fill="#A5F3FC">&gt; CPU: AMD (x86-64-v3) | Threads: 16 | RAM: 16384 MB</text>
-      <text x="14" y="60" fill="#A5F3FC">&gt; Display Manager: greetd (tuigreet) | Regional: TZ=UTC, Locale=en_US.UTF-8, Keymap=us</text>
-      <text x="14" y="78">&gt; Detected 'btrfs' filesystem on /dev/nvme0n1p2 from GParted. Preserving format!</text>
-      <text x="14" y="96">&gt; Resolved 138 target packages for deployment.</text>
-      <text x="14" y="114">&gt; Downloading package (138/138): zram-generator-1.2.1-1-x86_64</text>
-      <text x="14" y="132">&gt; (45/138) installing hyprland (0.45.2-1)</text>
-      <text x="14" y="150">&gt; (94/138) installing linux-cachyos (6.12.4-1)</text>
-      <text x="14" y="168">&gt; (5/14) Creating system user accounts...</text>
-      <text x="14" y="186">&gt; [Kestrel Guard] Installing standalone Rust /usr/local/bin/kestrel-doctor...</text>
-      <text x="14" y="204" fill="#06B6D4">&gt; Generating UUID-pinned /etc/fstab with space_cache=v2...</text>
-    </g>
-  </g>
-
-  <!-- Fault / Action Buttons -->
-  <g transform="translate(245, 460)">
-    <rect x="0" y="0" width="200" height="42" rx="6" fill="transparent" stroke="#06B6D4" stroke-width="1.5" />
-    <text x="100" y="26" fill="#A5F3FC" font-size="13" font-weight="600" text-anchor="middle">Export Log to USB</text>
-
-    <rect x="220" y="0" width="200" height="42" rx="6" fill="url(#cyanGrad2)" />
-    <text x="320" y="26" fill="#000000" font-size="13" font-weight="700" text-anchor="middle">Close Installer</text>
-  </g>
-</svg>
-</div>
-</details>
+```text
+╭──────────────────────────────────────────────────────────────────────────────────────╮
+│  KESTREL ARCH                                                                        │
+├──────────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                      │
+│                              DEPLOYING INFRASTRUCTURE                                │
+│                                                                                      │
+│   [████████████████████████████████████████████████████░░░░░░░░░░░░░░░░░░]  74%      │
+│                     (94/138) installing linux-cachyos (6.12.4-1)...                  │
+│                                                                                      │
+│                               ▼ Hide Deployment Logs                                 │
+│   ┌──────────────────────────────────────────────────────────────────────────────┐   │
+│   │ > Kestrel Pure-Rust Provisioning Engine engaged.                           ▲ │   │
+│   │ > CPU: AMD (x86-64-v3) | Threads: 16 | RAM: 16384 MB                       █ │   │
+│   │ > Display Manager: greetd (tuigreet) | TZ=UTC, Locale=en_US.UTF-8          █ │   │
+│   │ > Detected 'btrfs' filesystem on /dev/nvme0n1p2 from GParted. Preserving!  ░ │   │
+│   │ > Resolved 138 target packages for deployment.                             ░ │   │
+│   │ > Downloading package (138/138): zram-generator-1.2.1-1-x86_64             ░ │   │
+│   │ > (45/138) installing hyprland (0.45.2-1)                                  ░ │   │
+│   │ > (94/138) installing linux-cachyos (6.12.4-1)                             ░ │   │
+│   │ > [Kestrel Guard] Installing standalone Rust /usr/local/bin/kestrel-doctor ░ │   │
+│   │ > Generating UUID-pinned /etc/fstab with space_cache=v2...                 ▼ │   │
+│   └──────────────────────────────────────────────────────────────────────────────┘   │
+│                                                                                      │
+│                  [  Export Log to USB  ]      [   Close Installer   ]                │
+╰──────────────────────────────────────────────────────────────────────────────────────╯
+```
 
 ---
 
-## <img src="https://api.iconify.design/lucide/compass.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 3. Step-by-Step Graphical Installation Walkthrough
+## <img src="https://api.iconify.design/lucide/layout-dashboard.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 3. Step-by-Step Graphical Installation Walkthrough
 
 Once the ISO boots into the `cage` Wayland compositor, the Kestrel Arch GUI guides you through a validated state machine. Here is what happens at every step:
 
@@ -283,7 +171,7 @@ Configure your system credentials and localization on a single unified screen:
 
 ---
 
-### <img src="https://api.iconify.design/lucide/layers-3.svg?color=%2314b8a6" width="18" height="18" align="absmiddle" /> Step 5, 51, 510 & 511: Browser, Workspace & Greeter Selection
+### <img src="https://api.iconify.design/lucide/layers.svg?color=%2314b8a6" width="18" height="18" align="absmiddle" /> Step 5, 51, 510 & 511: Browser, Workspace & Greeter Selection
 1. **Web Browser (`Step 5`):** Choose between **Zen Browser**, **LibreWolf**, **Firefox**, **Brave**, or **Falkon**.
 2. **Desktop Environment (`Step 51`):** Choose from **17 workspaces** (Hyprland, KDE Plasma 6, XFCE, GNOME, Sway, i3-wm, Cinnamon, Niri, Qtile, Wayfire, bspwm, Budgie, Cosmic Epoch, LXDE, LXQt, MATE, or Openbox).
 3. **Display Manager / Greeter (`Step 510` — Online Mode):**
@@ -298,7 +186,7 @@ Configure your system credentials and localization on a single unified screen:
 
 ---
 
-### <img src="https://api.iconify.design/lucide/Cpu.svg?color=%2314b8a6" width="18" height="18" align="absmiddle" /> Step 52 & Step 6: Boot Manager, Hyper-Performance Matrix & Execution
+### <img src="https://api.iconify.design/lucide/cpu.svg?color=%2314b8a6" width="18" height="18" align="absmiddle" /> Step 52 & Step 6: Boot Manager, Hyper-Performance Matrix & Execution
 1. **Bootloader Selection (`Step 52`):**
    * Choose **GRUB**, **Limine**, **systemd-boot** *(UEFI only)*, or **rEFInd** *(UEFI only)*.
 2. **Hyper-Performance Matrix Checkbox:**
@@ -331,7 +219,7 @@ sudo /usr/local/bin/kestrel-gui --repair /dev/nvme0n1p2 cachyos linux-cachyos Li
 
 ---
 
-## <img src="https://api.iconify.design/lucide/file-search.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 5. Troubleshooting & USB Log Diagnostics
+## <img src="https://api.iconify.design/lucide/hard-drive.svg?color=%2306b6d4" width="24" height="24" align="absmiddle" /> 5. Troubleshooting & USB Log Diagnostics
 
 ### Exporting Diagnostic Logs on Fault
 If a mirror timeout or hardware error interrupts deployment on **Step 6**:
