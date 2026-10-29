@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/Kestrel-Arch/Kestrel-Installer/main/airootfs/gui-src/ui/logo.png" alt="Kestrel Arch Logo" width="130" />
+  <img src="airootfs/gui-src/ui/logo.svg" alt="Kestrel Arch Logo" width="140" height="140" />
 
   <h1>Kestrel Arch Deployment &amp; Recovery Engine</h1>
   
